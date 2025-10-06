@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Grade Portal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 40px;
+      text-align: center;
+    }
+    h1 {
+      color: #333;
+    }
+    .container {
+      background: #fff;
+      max-width: 500px;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input {
+      padding: 10px;
+      width: 70%;
+      margin: 10px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      background-color: #007bff;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    #result {
+      margin-top: 20px;
+      text-align: left;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>📘 Student Grade Portal</h1>
+
+  <div class="container">
+    <label for="studentID">Enter Student ID:</label><br>
+    <input type="text" id="studentID" placeholder="e.g. 1001" />
+    <br>
+    <button onclick="getGrades()">View Grades</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // ⬇️ Paste your Google Apps Script Web App URL here:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8k9MC2e034uAYKe4IZ6dCucrWi0SVfIIZ3FIeCqb7lLHjJK28oS4LiHYXilkQ8yXw/exec";
+
+    async function getGrades() {
+      const id = document.getElementById('studentID').value.trim();
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = '';
+
+      if (!id) {
+        resultDiv.innerHTML = "<p style='color:red;'>Please enter a Student ID.</p>";
+        return;
+      }
+
+      resultDiv.innerHTML = "<p>Loading grades...</p>";
+
+      try {
+        const response = await fetch(`${SCRIPT_URL}?id=${id}`);
+        const data = await response.json();
+
+        if (data.error) {
+          resultDiv.innerHTML = `<p style='color:red;'>${data.error}</p>`;
+          return;
+        }
+
+        let html = `<h2>${data.student}</h2>`;
+        html += `<table><tr><th>Subject</th><th>Grade</th></tr>`;
+        data.grades.forEach(row => {
+          html += `<tr><td>${row.Subject}</td><td>${row.Grade}</td></tr>`;
+        });
+        html += `</table><p><strong>Average:</strong> ${data.average}</p>`;
+        resultDiv.innerHTML = html;
+
+      } catch (error) {
+        resultDiv.innerHTML = `<p style='color:red;'>Error fetching data. Please try again.</p>`;
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
